@@ -12,11 +12,11 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 
 ## 핵심기술
 
-- [왕국군 키우기 | 육성 요청 배칭과 낙관적 UI 업데이트](#project-k-batch) :  사냥 보상과 성장 입력을 발생 순서대로 묶어 서버에 전송하고 화면에는 예상 잔액과 레벨을 즉시 표시
-- [Demon N Defense | 웨이브 진행과 이어하기](#DnD-wave) : 건설·전투·보상 등 각 단계의 완료 조건에 따라 게임 진행을 제어하고 이어하기에서 체크포인트에 저장한 단계와 상태를 복원
-- [귀차니즘 용사 | 데이터 로딩·매니저 초기화 순서 보장](#idle-hero-bootstrap): Addressables 로딩 완료 후 시스템 초기화
-- [그때 갑자기 건담이 나타났다 | 입력 주체와 공통 전투 실행 계층 분리](#personal-combat): 플레이어와 AI의 전투 로직 재사용
-- [카미카쿠시 | 조합형 상호작용과 이벤트 기반 UI 분리](#kamikakushi-interaction): 탐지·실행·화면 갱신의 결합도 완화
+- [왕국군 키우기 &#124; 육성 요청 배칭과 낙관적 UI 업데이트](#project-k-batch) :  사냥 보상과 성장 입력을 발생 순서대로 묶어 서버에 전송하고 화면에는 예상 잔액과 레벨을 즉시 표시
+- [Demon N Defense &#124; 웨이브 진행과 이어하기](#DnD-wave) : 건설·전투·보상 등 각 단계의 완료 조건에 따라 게임 진행을 제어하고 이어하기에서 체크포인트에 저장한 단계와 상태를 복원
+- [귀차니즘 용사 &#124; 데이터 로딩·매니저 초기화 순서 보장](#idle-hero-bootstrap): Addressables 로딩 완료 후 시스템 초기화
+- [그때 갑자기 건담이 나타났다 &#124; 입력 주체와 공통 전투 실행 계층 분리](#personal-combat): 플레이어와 AI의 전투 로직 재사용
+- [카미카쿠시 &#124; 조합형 상호작용과 이벤트 기반 UI 분리](#kamikakushi-interaction): 탐지·실행·화면 갱신의 결합도 완화
 
 ## 프로젝트 목차
 
@@ -37,6 +37,7 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 <p align="center">
   <img src="/assets/img/왕국군키우기_메인전투1.png" width="24%" alt="일반 스테이지 전투" />
   <img src="/assets/media/왕국군키우기_환생.gif" width="24%" alt="환생 진행" />
+  <br />
   
   왕국을 잃은 세 말단병사들이 마탑의 도움을 받아 적들을 몰아내는 방치형 RPG. 
 </p>
@@ -45,7 +46,7 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 - **프로젝트 기간** : 2026.02 – 구글 플레이 테스트 진행중
 - **본인 참여 기간** : 2026.05 – 진행 중
 - **팀 구성** : 초기 3인 → 2인 개발(~2026.10)
-- **역할** : 클라이언트 개발 | 코어 구조 개선 · 성장, 보상 기능 개발 · PlayFab API 연동
+- **역할** : 클라이언트 개발 &#124; 코어 구조 개선 · 성장, 보상 기능 개발 · PlayFab API 연동
 - **구현 사항**
   - [**성장·퀘스트 배칭**](#project-k-batch) — 사냥 보상, 강화, 퀘스트 수령 요청을 묶어 전송하고 예상 잔액과 레벨을 즉시 표시
   - [**씬 전환·초기화**](#project-k-loading) — 기존 Addressables 로딩을 바탕으로 리소스 준비, 씬 활성화, 게임 시작 흐름 분리
@@ -243,7 +244,7 @@ VFX 매핑은 프리팹 이름과 `eVFXType` 이름이 같아야 동작합니다
 
 - **프로젝트 기간** : 2026.09.02 – 2026.11.14
 - **팀 구성** : 개발 5인
-- **역할** : 클라이언트 개발 | 게임 진행·웨이브 · 이어하기 · UI 인계 후 기능 개발
+- **역할** : 클라이언트 개발 &#124; 게임 진행·웨이브 · 이어하기 · UI 인계 후 기능 개발
 - **구현사항**
   - [**게임 진행 단계 전환**](#DnD-wave) - 팀원들과 건설·전투·보상 단계의 전환 조건을 정하고 전투 중 건설 제한과 유물 보상 처리 완료 후 진행 재개를 코어에 반영
   - [**진행상황 저장 / 불러오기 책임 분리**](#DnD-save/load) - 각 팀원이 담당 기능의 상태를 저장하고 불러올 수 있도록 공통 인터페이스를 정의하고 각 기능의 저장 데이터를 하나의 체크포인트로 묶는 코디네이터를 구현.
@@ -319,7 +320,7 @@ AI를 활용해 도감 저장을 확장하던 중 의도와는 다르게 구현�
 
 - **개발 기간** : 2026.03.03 - 2026.04.15, 약 6주
 - **팀 구성** : 개발 4인
-- **역할** : 클라이언트 리드 | 공통 초기화 설계 · 데이터, 이벤트 규약 정리 · 팀 코드 통합
+- **역할** : 클라이언트 리드 &#124; 공통 초기화 설계 · 데이터, 이벤트 규약 정리 · 팀 코드 통합
 - **구현사항**
   - [**데이터 로딩, 초기화 순서 설계**](#idle-hero-bootstrap) - 스테이지·장비·아이템·재화 데이터를 Addressables로 병렬 로딩하고 준비가 끝난 뒤 매니저를 순서대로 초기화
   - [**저장/불러오기 시 데이터 변환**](#idle-hero-reflection) - 공통 필드는 리플렉션으로 복사하고 저장용 List와 런타임 Dictionary는 명시적으로 변환
@@ -455,8 +456,8 @@ Reflection은 컴파일 단계에서 필드 이름 변경을 잡아내기 어려
 - **팀 구성** : 1인 개발
 - **구현 사항**
   - [**플레이어·NPC 공통 전투시스템 구현**](#personal-combat) - 플레이어 입력과 NPC 판단은 각 컨트롤러에서 처리하고 이후 이동·회전·피격 경직과 공격 요청을 공통 기체 코드에서 처리
-  - [**공격 처리의 책임 분리**] - 조준 정보와 현재 무기의 전달, 기체 조작 가능 여부 확인, 무기의 재장전·발사 대기 상태 확인을 각각 분리했습니다. 탄약 잔량 관리와 실제 공격 실행은 개별 무기가 담당하도록 구성
-  - [**거리·시야 기반 NPC 행동 선택**] - 거리와 시야 조건을 순서대로 평가해 후퇴 · 재배치 · 접근 · 공격을 선택하고 공격 거리와 판단 주기를 ScriptableObject에서 조정하도록 구현
+  - [**공격 처리의 책임 분리**](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/Mech/AttackInvoker.cs) - 조준 정보와 현재 무기의 전달, 기체 조작 가능 여부 확인, 무기의 재장전·발사 대기 상태 확인을 각각 분리했습니다. 탄약 잔량 관리와 실제 공격 실행은 개별 무기가 담당하도록 구성
+  - [**거리·시야 기반 NPC 행동 선택**](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/NPC/NPCController.cs) - 거리와 시야 조건을 순서대로 평가해 후퇴 · 재배치 · 접근 · 공격을 선택하고 공격 거리와 판단 주기를 ScriptableObject에서 조정하도록 구현
 - **개발 환경** : Unity 2022.3.62f3 LTS, C#, UniTask
 - **GitHub** : [https://github.com/ks0521/SingleProject](https://github.com/ks0521/SingleProject)
 - **기획서** : [Notion](https://www.notion.so/2f110afad1cd80fd868de0a4df86b3fe)
@@ -498,7 +499,6 @@ flowchart LR
 - [PlayerController.cs](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/Player/PlayerController.cs)
 - [NPCController.cs](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/NPC/NPCController.cs)
 - [MechBehavior.cs](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/Mech/MechBehavior.cs)
-<div style="page-break-before: always;"></div>
 
 ---
 <div style="page-break-before: always;"></div>
@@ -519,7 +519,7 @@ flowchart LR
 
 - **개발 기간** : 2025.12.10 - 2025.12.26, 약 2주
 - **팀 구성** : 기획 1인, 아트 1인, 개발 3인
-- **역할** : 클라이언트 리드 | 플레이어 조작 및 상호작용 시스템 ·안내 UI 담당
+- **역할** : 클라이언트 리드 &#124; 플레이어 조작 및 상호작용 시스템 ·안내 UI 담당
 - **구현사항**
   - [**조건·액션 조합형 상호작용**](#kamikakushi-interaction) - 오브젝트에 상호작용 조건과 실행 동작을 컴포넌트로 조합
   - [**Raycast 탐지 및 이벤트 기반 UI 연결**](#kamikakushi-raycast) - 카메라 전방 Raycast로 상호작용 대상을 탐지하고 안내 정보와 상호작용 결과를 이벤트로 UI에 전달
