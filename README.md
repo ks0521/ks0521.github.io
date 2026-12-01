@@ -13,7 +13,7 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 ## 핵심기술
 
 - [왕국군 키우기 | 육성 요청 배칭과 낙관적 UI 업데이트](#project-k-batch) :  사냥 보상과 성장 입력을 발생 순서대로 묶어 서버에 전송하고 화면에는 예상 잔액과 레벨을 즉시 표시
-- [Deamon N Defense | 웨이브 진행과 이어하기]
+- [Deamon N Defense | 웨이브 진행과 이어하기](#DnD-wave)
 - [귀차니즘 용사 | 데이터 로딩·매니저 초기화 순서 보장](#idle-hero-bootstrap): Addressables 로딩 완료 후 시스템 초기화
 - [그때 갑자기 건담이 나타났다 | 입력 주체와 공통 전투 실행 계층 분리](#personal-combat): 플레이어와 AI의 전투 로직 재사용
 - [카미카쿠시 | 조합형 상호작용과 이벤트 기반 UI 분리](#kamikakushi-interaction): 탐지·실행·화면 갱신의 결합도 완화
@@ -45,7 +45,7 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 - **프로젝트 기간** : 2026.02 – 진행 중
 - **본인 참여 기간** : 2026.05 – 진행 중
 - **팀 구성** : 초기 3인 → 2인 개발(~2026.10)
-- **본인 역할** : 팀원 | 
+- **본인 역할** : 팀원
 - **개발 환경** : Unity 6, C#, UniTask, Addressables
 
 <a id="project-k-batch"></a>
@@ -241,6 +241,7 @@ VFX 매핑은 프리팹 이름과 `eVFXType` 이름이 같아야 동작합니다
 - **역할** : 코어 시스템, 분기, 웨이브 및 개발 중 UI 인계받았습니다. 도감과 플레이 기록을 구현하고 아웃게임 준비 씬의 초안을 제작했습니다.
 - **개발 환경** : Unity 6, C#, UniTask
 
+<a id="DnD-wave"></a>
 ## 🧩 핵심 구현 1. 팀 모듈을 연결하는 웨이브 진행 구조
 
 > **문제**
@@ -417,24 +418,6 @@ Reflection은 컴파일 단계에서 필드 이름 변경을 잡아내기 어려
 - [DataConverter.cs](https://github.com/ks0521/TeamProject/blob/main/Assets/Game/Base/Save/DataConverter.cs)
 - [CommonTypeData.cs](https://github.com/ks0521/TeamProject/blob/main/Assets/Game/Base/Save/CommonTypeData.cs)
 
-## ✍️ 회고
-
-### 일정·범위 관리 측면
-이번 프로젝트에서는 기능 구현보다 먼저 **초기화 순서**와 **데이터 진입점**, **이벤트 규약**을 문서로 합의했습니다.  
-초기에 합의 비용은 들었지만 병렬 개발 단계에서 누가, 언제, 어떤 데이터를 신뢰할 수 있는지 기준이 명확해져 통합 충돌을 줄일 수 있었습니다.  
-특히 후반부 QA에서 이슈를 수정할 때 원인 추적 경로가 짧아져, 기능 간 책임 경계를 재확인하는 데 도움이 됐습니다.
-
-### 기술적 측면
-1차 팀 프로젝트에서 겪었던 초기화 타이밍 이슈를 해결하기 위해 `StartBootstrap → DataLoadManager → GameManager` 순서로 진입점을 고정했습니다.  
-또한 개인 프로젝트에서 검증한 책임 분리 원칙을 `StageManager / Stage / StageRule`로 확장해 스테이지 규칙을 교체 가능한 단위로 분리했습니다.  
-결과적으로 **초기화 안정성**과 **데이터 준비 상태 보장**, **콘텐츠 규칙 확장성**을 확보했습니다.
-
-그러나 초기화 의존성을 정수 우선순위로 표현해 시스템 간 관계가 코드에 명확하게 드러나지 않았고, 스테이지 규칙 선택도 `StageManager`의 조건 분기에 남아 있었습니다. 또한 `Stage`가 몬스터 스폰과 런타임 진행 상태를 함께 관리해 콘텐츠 종류가 늘어날수록 수정 범위가 다시 커질 가능성이 있었습니다.
-
-왕국군 키우기에서는 이 경험을 바탕으로 리소스 준비, 씬 활성화, 런타임 초기화의 완료 조건을 구분했습니다. 스테이지 구조도 정적 설정을 담는 `StageDefinition`, 현재 진행 상태를 관리하는 `StageSession`, 클리어 여부를 판정하는 `IStageRule`, 몬스터 생성을 담당하는 `StageSpawnController`로 세분화했습니다. 규칙 생성은 `StageRuleFactory`로 이동해 `StageManager`가 구체적인 규칙 클래스를 직접 선택하지 않도록 개선했습니다.
-
-이를 통해 책임 분리는 클래스를 나누기만 하면 되는것이 아니라 서로 다른 시점과 이유로 변경되는 데이터와 동작을 독립적으로 구분하는 과정이라는 점을 배웠습니다.
-  
 ---
 <div style="page-break-before: always;"></div>
 
@@ -497,19 +480,6 @@ flowchart LR
 - [NPCController.cs](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/NPC/NPCController.cs)
 - [MechBehavior.cs](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/Mech/MechBehavior.cs)
 <div style="page-break-before: always;"></div>
-
-## ✍️ 회고
-
-### 일정·범위 관리 측면
-전투-보상-최종 전투 루프 MVP는 완성했지만 UI 구현에 일정이 편중되어 난이도 곡선/적 조합 다양화까지는 충분히 고도화하지 못했습니다.  
-이후에는 핵심 루프 완성 기준을 먼저 정의하고 부가 기능은 후순위로 배치하는 방식으로 범위를 관리하려고 합니다.
-
-### 기술적 측면
-플레이어 입력과 NPC 판단은 따로 처리하고 실제 실행은 `MechBehavior`에서 실행해 중복 코드를 줄였습니다.
-
-`AttackInvoker`는 공격 가능 여부를 판정하고 `WeaponParts`는 무기별 공격을 실행합니다. 공격에 문제가 생기면 입력과 판정, 실행 중 어느 단계에서 오류가 났는지 빠르게 좁혀 볼 수 있습니다.  
-
-이 경험을 살려 2차 팀 프로젝트에서도 **초기화·데이터·규칙**을 각각 분리해 설계했습니다.
 
 ---
 <div style="page-break-before: always;"></div>
@@ -679,16 +649,3 @@ Raycast 대상이 바뀌면 UI와 PlayerInteract가 같은 이벤트를 통해 �
 - [CameraCrosshair.cs](https://github.com/ks0521/First-Game-Project/blob/main/Assets/_Kamikakushi/Scripts/Contents/Player/CameraCrosshair.cs)
 - [PlayerInteract.cs](https://github.com/ks0521/First-Game-Project/blob/main/Assets/_Kamikakushi/Scripts/Contents/Player/PlayerInteract.cs)
 - [PlayerEvents.cs](https://github.com/ks0521/First-Game-Project/blob/main/Assets/_Kamikakushi/Scripts/Contents/Player/PlayerEvents.cs)
-
-## ✍️ 회고
-
-### 일정·범위 관리 측면
-개발 중 인원 이탈이 발생하면서 기존 대형 맵 중심 계획을 그대로 유지하기 어려워졌고 튜토리얼-단서 탐색-선택 분기-멀티 엔딩 구조로 범위를 재설계했습니다.  
-범위를 줄이면서도 플레이어가 끝까지 경험하는 루프는 남기고 싶어 맵 규모보다 선택에 따른 분기를 완성하는 데 집중했습니다.
-이 과정에서 제한된 일정일수록 기능 수보다 플레이어에게 어떤 경험을 남길지 먼저 정해야 한다는 운영 기준을 얻었습니다.
-
-### 기술적 측면
-상호작용을 `IInteractable / IInteractionCondition / IInteractAction`으로 분리하고, `PlayerEvents`로 탐지·실행·UI를 분리해 결합도를 낮췄습니다.  
-다만 통합 단계에서 매니저 초기화 시점이 명확하지 않아 특정 기능이 준비되기 전에 참조되는 타이밍 이슈를 반복적으로 겪었습니다.  
-이 실패 경험이 다음 프로젝트에서 초기화 파이프라인을 명시적으로 설계한 직접적인 출발점이 되었고 이후에는 기능 구현 전 진입 순서 고정을 필수 규칙으로 두게 됐습니다.
-
