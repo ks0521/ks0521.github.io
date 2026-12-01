@@ -8,21 +8,15 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 
 ## 기술스택
 
-| 구분 | 기술 |
-| --- | --- |
-| Language | ![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white) |
-| Engine | ![Unity](https://img.shields.io/badge/Unity_2022.3_LTS%20%7C%20Unity_6-000000?style=for-the-badge&logo=unity&logoColor=white) |
-| Library / SDK | ![UniTask](https://img.shields.io/badge/UniTask-512BD4?style=for-the-badge&logo=unity&logoColor=white) ![Addressables](https://img.shields.io/badge/Addressables-000000?style=for-the-badge&logo=unity&logoColor=white) |
-| Data | ![JSON](https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json&logoColor=white) ![ScriptableObject](https://img.shields.io/badge/ScriptableObject-000000?style=for-the-badge&logo=unity&logoColor=white) |
-| Collaboration | ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white) ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white) ![Notion](https://img.shields.io/badge/Notion-000000?style=for-the-badge&logo=notion&logoColor=white) |
+![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white) ![Unity](https://img.shields.io/badge/Unity_2022.3_LTS%20%7C%20Unity_6-000000?style=for-the-badge&logo=unity&logoColor=white) ![UniTask](https://img.shields.io/badge/UniTask-512BD4?style=for-the-badge&logo=unity&logoColor=white) ![Addressables](https://img.shields.io/badge/Addressables-000000?style=for-the-badge&logo=unity&logoColor=white) ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white) 
 
 ## 핵심기술
 
-- [육성 요청 배칭과 낙관적 UI 업데이트](#project-k-batch) :  사냥 보상과 성장 입력을 발생 순서대로 묶어 서버에 전송하고 화면에는 예상 잔액과 레벨을 즉시 표시
-- [스테이지 정의·런타임 상태·클리어 규칙 분리](#project-k-stage): 던전 추가와 메인 스테이지 복귀를 고려한 구조 설계
-- [데이터 로딩·매니저 초기화 순서 보장](#idle-hero-bootstrap): Addressables 로딩 완료 후 시스템 초기화
-- [입력 주체와 공통 전투 실행 계층 분리](#personal-combat): 플레이어와 AI의 전투 로직 재사용
-- [조합형 상호작용과 이벤트 기반 UI 분리](#kamikakushi-interaction): 탐지·실행·화면 갱신의 결합도 완화
+- [왕국군 키우기 | 육성 요청 배칭과 낙관적 UI 업데이트](#project-k-batch) :  사냥 보상과 성장 입력을 발생 순서대로 묶어 서버에 전송하고 화면에는 예상 잔액과 레벨을 즉시 표시
+- [Deamon N Defense | 웨이브 진행과 이어하기]
+- [귀차니즘 용사 | 데이터 로딩·매니저 초기화 순서 보장](#idle-hero-bootstrap): Addressables 로딩 완료 후 시스템 초기화
+- [그때 갑자기 건담이 나타났다 | 입력 주체와 공통 전투 실행 계층 분리](#personal-combat): 플레이어와 AI의 전투 로직 재사용
+- [카미카쿠시 | 조합형 상호작용과 이벤트 기반 UI 분리](#kamikakushi-interaction): 탐지·실행·화면 갱신의 결합도 완화
 
 ## 프로젝트 목차
 
@@ -43,14 +37,15 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 <p align="center">
   <img src="/assets/img/왕국군키우기_메인전투1.png" width="24%" alt="일반 스테이지 전투" />
   <img src="/assets/media/왕국군키우기_환생.gif" width="24%" alt="환생 진행" />
+  
+  왕국을 잃은 세 말단병사들이 마탑의 도움을 받아 적들을 몰아내는 방치형 RPG
 </p>
 
-구글 플레이 테스트 진행중인 모바일 방치형 RPG입니다. 기존 프로토타입의 기능을 유지하면서 콘텐츠 추가와 운영에 대응할 수 있도록 스테이지, 장비, 성장 구조를 재정리하고 있습니다.
 
 - **프로젝트 기간** : 2026.02 – 진행 중
 - **본인 참여 기간** : 2026.05 – 진행 중
 - **팀 구성** : 초기 3인 → 2인 개발(~2026.10)
-- **본인 역할** : 클라이언트 개발
+- **본인 역할** : 팀원 | 
 - **개발 환경** : Unity 6, C#, UniTask, Addressables
 
 <a id="project-k-batch"></a>
@@ -319,7 +314,7 @@ AI를 활용해 도감 저장을 확장하던 중 의도와는 다르게 구현�
 - **시연 영상** : [YouTube](https://youtu.be/7LdXl2Ow0QU)
 
 <a id="idle-hero-bootstrap"></a>
-## 🧩 핵심 구현 1. Addressables 데이터 로딩·매니저 초기화 순서 보장
+## 🧩 핵심 구현 1. 필수 데이터 로딩과 매니저 초기화 순서 설계
 
 > **문제**  
 > 팀원들의 코드를 통합하면서 Unity 생명주기와 매니저 의존성이 얽혀 필수 데이터가 준비되기 전에 시스템이 참조될 위험이 있었습니다.
@@ -381,60 +376,7 @@ await UniTask.WhenAll(
 - [DataLoadManager.cs](https://github.com/ks0521/TeamProject/blob/main/Assets/Game/Base/Managers/DataLoadManager.cs)
 - [GameManager.cs](https://github.com/ks0521/TeamProject/blob/main/Assets/Game/Base/Managers/GameManager.cs)
 
-<a id="idle-hero-stage"></a>
-## 🧩 핵심 구현 2. 스테이지 실행·클리어 규칙·보상 책임 분리
-
-> **문제**  
-> 전환, 스폰, 클리어 판정, 보상을 한 흐름에서 처리하면 새로운 규칙을 추가할 때 진행 코드 전체를 수정해야 했습니다.
-
-### 해결
-
-```mermaid
-classDiagram
-    class StageManager {
-        +ChangeStage()
-        +StopCurrentStage()
-    }
-    class Stage {
-        +Start()
-        +Clear()
-        +OnMonsterKilledInStage
-    }
-    class StageRule {
-        <<abstract>>
-        +Enter()
-        +MonsterKilledInStage()
-        +Destroy()
-    }
-    class NormalStageRule
-    class ChallengeStageRule
-    class KillCount
-    class BossKill
-    class Survival
-
-    StageManager --> Stage : 생명주기 관리
-    StageManager --> StageRule : 선택·이벤트 연결
-    Stage --> StageRule : 사망 이벤트 전달
-    StageRule <|-- NormalStageRule
-    StageRule <|-- ChallengeStageRule
-    ChallengeStageRule <|-- KillCount
-    ChallengeStageRule <|-- BossKill
-    ChallengeStageRule <|-- Survival
-```
-
-`StageManager`는 전환과 진행 상태, `Stage`는 스폰과 몬스터 생명주기, `StageRule`은 클리어 조건과 보상을 담당합니다. 일반 보상, 처치 수, 보스 처치, 생존 규칙을 기존 진행 흐름에 연결했습니다.
-
-### 한계
-규칙 선택은 여전히 `StageManager`의 분기에 남아 있습니다. 다음 프로젝트에서 이 부분을 분리하기 위해 `StageDefinition`과 `StageRuleFactory`를 도입하는 계기가 됐습니다.
-
-### 관련 코드
-
-- [StageManager.cs](https://github.com/ks0521/TeamProject/blob/main/Assets/Game/Base/Managers/StageManager.cs)
-- [Stage.cs](https://github.com/ks0521/TeamProject/blob/main/Assets/Game/Battle/Script/Stage.cs)
-- [StageRule.cs](https://github.com/ks0521/TeamProject/blob/main/Assets/Game/Battle/Script/StageRule.cs)
-<div style="page-break-before: always;"></div>
-
-## 🧩 핵심 구현 3. Attribute·Reflection 기반 저장 / 런타임 데이터 변환
+## 🧩 핵심 구현 2. Attribute·Reflection 기반 저장 / 런타임 데이터 변환
 
 > **문제**  
 > Unity `JsonUtility`는 `Dictionary` 직렬화를 지원하지 않아 저장용 데이터와 런타임 데이터 타입을 분리해야 했습니다.  
@@ -556,105 +498,6 @@ flowchart LR
 - [MechBehavior.cs](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/Mech/MechBehavior.cs)
 <div style="page-break-before: always;"></div>
 
-## 🧩 핵심 구현 2. 공격 요청·가능 판정·무기 실행 파이프라인 분리
-
-> **문제**  
-> 기존에는 한 클래스가 공격 요청을 받아 재장전 상태와 공격 딜레이를 검사하고 최종 스탯을 계산해 무기 타입별 공격을 실행했습니다. 탄약과 재장전 상태까지 같은 클래스에서 관리해 새 공격 방식을 추가하거나 공격 실패 원인을 추적하기 어려웠습니다.
-
-### 해결
-
-```mermaid
-flowchart LR
-    Input["PlayerWeaponController<br/>또는 NPCController"] -->|공격 요청| Inventory["MechWeaponInventory<br/>무기·조준 선택"]
-    Inventory -->|Aim·Weapon·BonusStat| Behavior["MechBehavior<br/>기체 상태 확인"]
-    Behavior -->|AttackInvoke| Invoker["AttackInvoker<br/>재장전·딜레이 검사"]
-    Invoker -->|공격 가능| Weapon["WeaponParts<br/>최종 스탯·공격 실행"]
-
-    Weapon -->|AttackType.Raycast| Raycast["SphereCast 기반 공격"]
-    Weapon -->|AttackType.Melee| Melee["MeleeComboAttack"]
-    Weapon -->|그 외 타입| Handler["WeaponHandler 기반 실행"]
-```
-
-공격 흐름을 요청 전달, 공격 가능 판정, 무기별 실행의 세 단계로 분리했습니다.
-
-MechWeaponInventory는 현재 무기와 조준 정보를 선택하고 MechBehavior는 기체가 공격 가능한 상태인지 확인한 뒤 요청을 AttackInvoker에 전달합니다.
-
-AttackInvoker는 현재 무기의 재장전 상태와 공격 딜레이를 검사합니다. <br/>공격할 수 있는 경우에만 WeaponParts.Attack()을 호출하며 WeaponParts는 무기 데이터와 추가 스탯을 조합해 최종 공격 수치를 계산하고 공격 타입에 맞는 실행 경로를 선택합니다.
-
-### 효과
-
-공격이 실행되지 않았을 때 원인을 다음 단계로 나누어 확인할 수 있게 되었습니다.
-
-`입력 / AI 판단
-→ 현재 무기 선택
-→ 기체 제어 가능 여부
-→ 재장전 / 공격 딜레이
-→ 무기별 공격 실행`
-
-공격 가능 판정과 실제 공격 방식이 분리되어 Raycast와 근접 공격처럼 실행 방식이 다른 무기도 동일한 진입점을 사용할 수 있게 되었습니다. 
-
-무기별 탄약과 딜레이 상태도 각 WeaponParts 인스턴스가 관리하므로 무기를 교체해도 무기별 상태를 독립적으로 유지할 수 있습니다.
-
-### 개선사항
-
-WeaponParts는 여전히 최종 스탯을 계산하고 공격 타입에 따라 실행 경로를 고르며 탄약과 딜레이, 재장전 상태도 관리합니다. <br/>
-공격 타입이 더 늘어난다면 공격 타입별 실행을 전략 객체로 분리하고, WeaponParts는 무기 상태와 실행 전략 선택만 담당하도록 개선하는 방식을 고려하고 있습니다.
-
-공격 실패 결과가 현재 bool 중심이므로 실패 원인을 구분할 수 없습니다.<br/>
-UI나 AI가 실패 원인을 구분해야 한다면 Reloading, Delay, CannotControl, NoAmmo와 같은 명시적인 결과 타입이 필요합니다.
-
-### 관련 코드
-
-- [AttackInvoker.cs](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/Mech/AttackInvoker.cs)
-- [WeaponParts.cs](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/Weapon/WeaponParts.cs)
-<div style="page-break-before: always;"></div>
-
-## 🧩 핵심 구현 3. 상태 전이 기반 NPC AI·ScriptableObject 파라미터 분리
-
-> **문제**  
-> 추적과 공격만 하는 NPC는 전투 상황이 바뀌어도 다르게 대응하기 어렵습니다. 또한 AI 행동 값을 코드에 두어 값을 조정할 때마다 코드를 수정해야 했습니다.
-
-### 해결
-
-```mermaid
-stateDiagram-v2
-    [*] --> Seek
-    state Evaluate <<choice>>
-
-    Seek --> Evaluate: 판단 주기
-    Approach --> Evaluate: 판단 주기
-    Attack --> Evaluate: 판단 주기
-    Retreat --> Evaluate: 판단 주기
-    Reposition --> Evaluate: 판단 주기
-
-    Evaluate --> Seek: 타겟 없음
-    Evaluate --> Retreat: 거리 < 안전거리
-    Evaluate --> Reposition: 시야 미확보
-    Evaluate --> Approach: 거리 > 공격거리
-    Evaluate --> Attack: 사거리 안 + 시야 확보
-```
-
-NPC에는 `Seek`, `Approach`, `Attack`, `Retreat`, `Reposition`, `Stunned` 여섯 상태를 정의했습니다.
-<br/>현재는 `Stunned` 전이 조건이 비활성화되어 있습니다. NPC는 판단 주기마다 타겟이 유효한지 확인하고 거리와 시야를 살펴 나머지 다섯 상태 중 하나를 선택합니다.
-
-공격 거리·안전거리·판단 주기는 ScriptableObject 파라미터로 분리해 기체 타입별 성향을 조정할 수 있게 했습니다.
-
-### 상태별 실행
-
-- `Seek`: 타겟 탐색 또는 정지
-- `Approach`: 타겟 방향 접근
-- `Retreat`: 안전거리 밖으로 후퇴
-- `Reposition`: 시야 확보를 위한 측면 이동
-- `Attack`: 공격과 저속 측면 이동
-
-### 개선사항
-
-상태와 전이 수가 더 늘어나거나 각 상황에 맞는 효과가 필요하다면 NPC의 상태를 switch로 관리하지 않고 FSM으로 관리하는 방식으로 변경하려고 합니다.
-
-### 관련 코드
-
-- [NPCController.cs](https://github.com/ks0521/SingleProject/blob/main/Assets/Gundam/Game/Script/Contents/NPC/NPCController.cs)
-
 ## ✍️ 회고
 
 ### 일정·범위 관리 측면
@@ -687,7 +530,7 @@ NPC에는 `Seek`, `Approach`, `Attack`, `Retreat`, `Reposition`, `Stunned` 여�
 
 - **개발 기간** : 2025.12.10 - 2025.12.26, 약 2주
 - **팀 구성** : 기획 1인, 아트 1인, 개발 3인
-- **역할** : 클라이언트 리드
+- **역할** : 클라이언트 리드 | 플레이어 조작 및 상호작용 시스템 ·안내 UI 담당
 - **개발 환경** : Unity 2022.3.62f2 LTS, C#, Coroutine
 - **GitHub** : [https://github.com/ks0521/First-Game-Project](https://github.com/ks0521/First-Game-Project)
 - **시연 영상** : [YouTube](https://www.youtube.com/watch?v=v1zOEZXVuqY)
