@@ -13,7 +13,7 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 ## 핵심기술
 
 - [왕국군 키우기 | 육성 요청 배칭과 낙관적 UI 업데이트](#project-k-batch) :  사냥 보상과 성장 입력을 발생 순서대로 묶어 서버에 전송하고 화면에는 예상 잔액과 레벨을 즉시 표시
-- [Deamon N Defense | 웨이브 진행과 이어하기](#DnD-wave)
+- [Deamon N Defense | 웨이브 진행과 이어하기](#DnD-wave) : 
 - [귀차니즘 용사 | 데이터 로딩·매니저 초기화 순서 보장](#idle-hero-bootstrap): Addressables 로딩 완료 후 시스템 초기화
 - [그때 갑자기 건담이 나타났다 | 입력 주체와 공통 전투 실행 계층 분리](#personal-combat): 플레이어와 AI의 전투 로직 재사용
 - [카미카쿠시 | 조합형 상호작용과 이벤트 기반 UI 분리](#kamikakushi-interaction): 탐지·실행·화면 갱신의 결합도 완화
@@ -45,7 +45,13 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 - **프로젝트 기간** : 2026.02 – 진행 중
 - **본인 참여 기간** : 2026.05 – 진행 중
 - **팀 구성** : 초기 3인 → 2인 개발(~2026.10)
-- **본인 역할** : 팀원
+- **본인 역할** : 클라이언트 개발 | 코어 구조 개선 · 성장, 보상 기능 개발 · PlayFab API 연동
+- **구현 사항**
+  - [**성장·퀘스트 배칭**](#project-k-batch) — 사냥 보상, 강화, 퀘스트 수령 요청을 묶어 전송하고 예상 잔액·레벨을 즉시 표시
+  - 우편함 서버 연동 — 우편 조회·개별 및 일괄 수령, 응답 유실 시 서버 재조회로 수령 상태 복구
+  - 월간 출석·보상 UI — 월간 출석판, 하루 첫 접속 시 자동 표시, 공통 보상 팝업 구현
+  - 씬 전환·초기화 — 기존 Addressables 로딩을 바탕으로 리소스 준비, 씬 활성화, 게임 시작 흐름 분리
+  - 스테이지·던전 진행 — 스테이지 실행 상태와 클리어 판정을 분리하고, 던전에서 돌아올 때 메인 스테이지 진행 상태 복원 
 - **개발 환경** : Unity 6, C#, UniTask, Addressables
 
 <a id="project-k-batch"></a>
@@ -506,7 +512,7 @@ flowchart LR
 - **시연 영상** : [YouTube](https://www.youtube.com/watch?v=v1zOEZXVuqY)
 
 <a id="kamikakushi-interaction"></a>
-## 🧩 핵심 구현 1. Condition·Action 조합형 상호작용 구조
+## 🧩 핵심 구현 1. Condition·Action 조합형 상호작용 구성
 
 > **문제**  
 > 아이템, 문, 단서, 회복 오브젝트마다 상호작용 조건과 실행 동작을 개별 스크립트로 작성하면 비슷한 코드가 반복됩니다. <br/>새로운 오브젝트를 추가할 때마다 플레이어 상호작용 코드까지 수정하면 콘텐츠가 늘어날수록 제작 속도가 느려지고 기존 기능에 영향을 줄 가능성도 커집니다.
@@ -587,7 +593,7 @@ classDiagram
 - [PlayerInteract.cs](https://github.com/ks0521/First-Game-Project/blob/main/Assets/_Kamikakushi/Scripts/Contents/Player/PlayerInteract.cs)
 <div style="page-break-before: always;"></div>
 
-## 🧩 핵심 구현 2. Raycast 탐지·상호작용 실행·UI 이벤트 흐름 분리
+## 🧩 핵심 구현 2. Raycast 탐지와 이벤트 기반 UI 연결
 
 > **문제**  
 > 하나의 컴포넌트에서 Raycast 탐지, 대상 보관, 상호작용 실행, 결과 표시까지 모두 담당하면 탐지 방식이나 UI를 변경할 때 상호작용 로직도 함께 수정해야 했습니다.<br/>기능이 늘어날수록 플레이어 코드가 UI와 구체적인 오브젝트 구현을 직접 참조하게 되어 각 기능을 독립적으로 수정하기 어려워졌습니다.
