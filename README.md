@@ -23,7 +23,7 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 | 구분 | 프로젝트 | 장르 | 기간 | 역할 | 연결 링크 |
 | --- | --- | --- | --- | --- | --- |
 | 팀 프로젝트 | [왕국군 키우기](#project-k) | 방치형 RPG | 2026. 05 – 진행 중 | 클라이언트 개발 | [YouTube](https://www.youtube.com/watch?v=PBKFwkjvW5U) |
-| 팀 프로젝트 | [Demon N Defense](#demon-n-defense) | 2D 오토배틀 디펜스 | 2026. 09. 02 - 2026.11.09 | 코어 · 웨이브 · UI 개발 | [STOVE](https://store.onstove.com/ko/games/106168) |
+| 팀 프로젝트 | [Demon N Defense](#demon-n-defense) | 2D 오토배틀 디펜스 | 2026. 09. 02 - 2026. 11. 09 | 코어 · 웨이브 · UI 개발 | [STOVE](https://store.onstove.com/ko/games/106168) |
 | 팀 프로젝트 | [귀차니즘 용사](#team-project-2) | 방치형 RPG | 2026. 03. 03 - 2026. 04. 15 | 클라이언트 리드 | [GitHub](https://github.com/ks0521/TeamProject)<br>[YouTube](https://youtu.be/7LdXl2Ow0QU) |
 | 개인 프로젝트| [그때 갑자기 건담이 나타났다](#personal-project) | TPS 로그라이크 | 2026. 01. 29 - 2026. 02. 27 | 1인 개발 | [GitHub](https://github.com/ks0521/SingleProject)|
 | 팀 프로젝트 | [카미카쿠시](#team-project-1) | 공포 | 2025. 12. 10 - 2025. 12. 26 | 클라이언트 리드 | [GitHub](https://github.com/ks0521/First-Game-Project)<br>[YouTube](https://www.youtube.com/watch?v=v1zOEZXVuqY) |
@@ -137,8 +137,7 @@ public static IStageRule Create(StageDefinition definition)
 
 > **문제**  
 > 기존 `GameManager`는 씬 전환, Addressables 리소스 준비, 로딩 완료 대기, 리소스 해제, 캐릭터 생성과 게임 시작까지 함께 담당했습니다.
->
-> 로딩 정책을 변경할 때 런타임 게임 상태까지 영향을 받을 수 있었고 리소스 준비부터 씬 활성화, 씬 객체 초기화, 게임 시작까지 한 클래스가 처리해 각 단계가 언제 끝나는지도 파악하기 어려웠습니다.
+> <br/>이로인해 각 단계가 언제 완료되고 어떤 조건에서 다음 단계로 넘어가는지 파악하기 어려웠습니다.
 
 ### 해결
 
@@ -242,6 +241,7 @@ VFX 매핑은 프리팹 이름과 `eVFXType` 이름이 같아야 동작합니다
 
 악마 군단을 육성하고 배치해 인간 군대의 침공을 막는 2D 오토배틀 디펜스 게임입니다. 5인 팀으로 개발해 2026년 11월 9일 STOVE에 출시했습니다. [STOVE 스토어](https://store.onstove.com/ko/games/106168)
 
+- **프로젝트 기간** : 2026.09.02 – 2026.11.14
 - **팀 구성** : 개발 5인
 - **역할** : 클라이언트 개발 | 게임 진행·웨이브 · 이어하기 · UI 인계 후 기능 개발
 - **구현사항**
