@@ -13,7 +13,7 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 ## 핵심기술
 
 - [왕국군 키우기 | 육성 요청 배칭과 낙관적 UI 업데이트](#project-k-batch) :  사냥 보상과 성장 입력을 발생 순서대로 묶어 서버에 전송하고 화면에는 예상 잔액과 레벨을 즉시 표시
-- [Deamon N Defense | 웨이브 진행과 이어하기](#DnD-wave) : 
+- [Deamon N Defense | 웨이브 진행과 이어하기](#DnD-wave) 
 - [귀차니즘 용사 | 데이터 로딩·매니저 초기화 순서 보장](#idle-hero-bootstrap): Addressables 로딩 완료 후 시스템 초기화
 - [그때 갑자기 건담이 나타났다 | 입력 주체와 공통 전투 실행 계층 분리](#personal-combat): 플레이어와 AI의 전투 로직 재사용
 - [카미카쿠시 | 조합형 상호작용과 이벤트 기반 UI 분리](#kamikakushi-interaction): 탐지·실행·화면 갱신의 결합도 완화
@@ -45,13 +45,13 @@ Unity와 C#으로 게임 클라이언트를 개발하고 있습니다.
 - **프로젝트 기간** : 2026.02 – 진행 중
 - **본인 참여 기간** : 2026.05 – 진행 중
 - **팀 구성** : 초기 3인 → 2인 개발(~2026.10)
-- **본인 역할** : 클라이언트 개발 | 코어 구조 개선 · 성장, 보상 기능 개발 · PlayFab API 연동
+- **역할** : 클라이언트 개발 | 코어 구조 개선 · 성장, 보상 기능 개발 · PlayFab API 연동
 - **구현 사항**
-  - [**성장·퀘스트 배칭**](#project-k-batch) — 사냥 보상, 강화, 퀘스트 수령 요청을 묶어 전송하고 예상 잔액·레벨을 즉시 표시
-  - 우편함 서버 연동 — 우편 조회·개별 및 일괄 수령, 응답 유실 시 서버 재조회로 수령 상태 복구
-  - 월간 출석·보상 UI — 월간 출석판, 하루 첫 접속 시 자동 표시, 공통 보상 팝업 구현
-  - 씬 전환·초기화 — 기존 Addressables 로딩을 바탕으로 리소스 준비, 씬 활성화, 게임 시작 흐름 분리
-  - 스테이지·던전 진행 — 스테이지 실행 상태와 클리어 판정을 분리하고, 던전에서 돌아올 때 메인 스테이지 진행 상태 복원 
+  - [**성장·퀘스트 배칭**](#project-k-batch) — 사냥 보상, 강화, 퀘스트 수령 요청을 묶어 전송하고 예상 잔액과 레벨을 즉시 표시
+  - [**씬 전환·초기화**](#project-k-loading) — 기존 Addressables 로딩을 바탕으로 리소스 준비, 씬 활성화, 게임 시작 흐름 분리
+  - [**스테이지·던전 진행**](#project-k-stage) — 스테이지 실행 상태와 클리어 판정을 분리하고 던전에서 돌아올 때 메인 스테이지 진행 상태 복원 
+  - 우편함 서버 연동 — 우편 조회 및 수령, 응답 유실 시 서버 재조회로 수령 상태 복구
+  - 월간 출석 기능 추가 — 월간 출석판, 하루 첫 접속 시 자동 표시, 공통 보상 팝업 구현
 - **개발 환경** : Unity 6, C#, UniTask, Addressables
 
 <a id="project-k-batch"></a>
@@ -244,7 +244,11 @@ VFX 매핑은 프리팹 이름과 `eVFXType` 이름이 같아야 동작합니다
 악마 군단을 육성하고 배치해 인간 군대의 침공을 막는 2D 오토배틀 디펜스 게임입니다. 5인 팀으로 개발해 2026년 11월 9일 STOVE에 출시했습니다. [STOVE 스토어](https://store.onstove.com/ko/games/106168)
 
 - **팀 구성** : 개발 5인
-- **역할** : 코어 시스템, 분기, 웨이브 및 개발 중 UI 인계받았습니다. 도감과 플레이 기록을 구현하고 아웃게임 준비 씬의 초안을 제작했습니다.
+- **역할** : 클라이언트 개발 | 게임 진행·웨이브 · 이어하기 · UI 인계 후 기능 개발
+- **구현사항**
+  - [**게임 루프 구현**](#DnD-wave) - 팀원들과 건설·전투·보상 단계의 전환 조건을 정하고 전투 중 건설 제한과 유물 보상 처리 완료 후 진행 재개를 코어에 반영
+  - [**공용 저장/불러오기 구조**](#DnD-save/load) - 각 팀원이 담당 기능의 상태를 저장하고 불러올 수 있도록 공통 인터페이스를 정의하고 각 기능의 저장 데이터를 하나의 체크포인트로 묶는 코디네이터를 구현.
+  - **분기별 적 웨이브 구성** - 진행 상황에 맞는 적 프리셋 SO를 선택하고 후보 ID와 가중치를 유닛 시스템에 전달
 - **개발 환경** : Unity 6, C#, UniTask
 
 <a id="DnD-wave"></a>
@@ -268,6 +272,7 @@ UI 와이어프레임에 플레이어가 무엇을 보고 선택하는지 그렸
 
 다음 프로젝트에서는 흐름도에 입력별 종료 조건도 기록하고 싶습니다. 예를 들어 유물 획득을 포기하면 보상 단계를 마치고 게임을 계속하지만, 선택 대기 중 런이 종료되면 다음 웨이브로 넘어가서는 안 됩니다. 두 경우의 기대 결과를 인터페이스와 함께 정리하면 담당자들이 같은 기준으로 검증할 수 있습니다.
 
+<a id="DnD-save/load"></a>
 ## 🧩 핵심 구현 2. 이어하기를 위한 저장 / 복원 책임 분리
 
 > **문제**
@@ -315,7 +320,11 @@ AI를 활용해 도감 저장을 확장하던 중 의도와는 다르게 구현�
 
 - **개발 기간** : 2026.03.03 - 2026.04.15, 약 6주
 - **팀 구성** : 개발 4인
-- **역할** : 클라이언트 리드
+- **역할** : 클라이언트 리드 | 공통 초기화 설계 · 데이터, 이벤트 규약 정리 · 팀 코드 통합
+- **구현사항**
+  - [**데이터 로딩, 초기화 순서 설계**](#idle-hero-bootstrap) - 스테이지·장비·아이템·재화 데이터를 Addressables로 병렬 로딩하고 준비가 끝난 뒤 매니저를 순서대로 초기화
+  - [**저장/불러오기 시 데이터 변환**](#idle-hero-reflection) - 공통 필드는 리플렉션으로 복사하고 저장용 List와 런타임 Dictionary는 명시적으로 변환
+  - **스테이지 설정 · 런타임 실행 · 클리어 판정 분리** - 스폰 설정과 목표 조건은 StageSO에 정의하고 실행 중인 몬스터의 생성과 관리는 Stage, 처치 수·보스 처치 등 클리어 판정은 StageRule에 분리
 - **개발 환경** : Unity 2022.3.62f3 LTS, C#, UniTask, Addressables
 - **GitHub** : [https://github.com/ks0521/TeamProject](https://github.com/ks0521/TeamProject)
 - **시연 영상** : [YouTube](https://youtu.be/7LdXl2Ow0QU)
@@ -383,6 +392,7 @@ await UniTask.WhenAll(
 - [DataLoadManager.cs](https://github.com/ks0521/TeamProject/blob/main/Assets/Game/Base/Managers/DataLoadManager.cs)
 - [GameManager.cs](https://github.com/ks0521/TeamProject/blob/main/Assets/Game/Base/Managers/GameManager.cs)
 
+<a id="idle-hero-reflection"></a>
 ## 🧩 핵심 구현 2. Attribute·Reflection 기반 저장 / 런타임 데이터 변환
 
 > **문제**  
@@ -444,6 +454,10 @@ Reflection은 컴파일 단계에서 필드 이름 변경을 잡아내기 어려
 - **개발 기간** : 2026.01.29 - 2026.02.27, 총 4주
 - **후속 보완** : 2026.03–04, 공격 파이프라인 책임 재정리와 오류 수정
 - **팀 구성** : 1인 개발
+- **구현 사항**
+  - [**플레이어·NPC 공통 전투시스템 구현**](#personal-combat) - 플레이어 입력과 NPC 판단은 각 컨트롤러에서 처리하고 이후 작동은 같은 기체 코드로 연결
+  - [**공격 처리의 책임 분리**] - 조준 정보와 현재 무기의 전달, 기체 조작 가능 여부 확인, 무기의 재장전·발사 대기 상태 확인을 각각 분리했습니다. 탄약 잔량 관리와 실제 공격 실행은 개별 무기가 담당하도록 구성
+  - [**우선순위 기반 NPC 행동 선택**] - 거리와 시야 조건을 순서대로 평가해 후퇴 · 재배치 · 접근 · 공격을 선택하고 공격 거리와 판단 주기를 ScriptableObject에서 조정하도록 구현
 - **개발 환경** : Unity 2022.3.62f3 LTS, C#, UniTask
 - **GitHub** : [https://github.com/ks0521/SingleProject](https://github.com/ks0521/SingleProject)
 - **기획서** : [Notion](https://www.notion.so/2f110afad1cd80fd868de0a4df86b3fe)
@@ -507,6 +521,9 @@ flowchart LR
 - **개발 기간** : 2025.12.10 - 2025.12.26, 약 2주
 - **팀 구성** : 기획 1인, 아트 1인, 개발 3인
 - **역할** : 클라이언트 리드 | 플레이어 조작 및 상호작용 시스템 ·안내 UI 담당
+- **구현사항**
+  - [**조건·액션 조합형 상호작용**](#kamikakushi-interaction) - 오브젝트에 조건과 액션 컴포넌트를 붙여 제작
+  - [**Raycast 탐지 및 이벤트 기반 UI 연결**](#kamikakushi-raycast) - 카메라 Raycast를 쏴 상호작용 대상을 찾고 안내 정보와 상호작용 결과를 이벤트로 UI에 전달
 - **개발 환경** : Unity 2022.3.62f2 LTS, C#, Coroutine
 - **GitHub** : [https://github.com/ks0521/First-Game-Project](https://github.com/ks0521/First-Game-Project)
 - **시연 영상** : [YouTube](https://www.youtube.com/watch?v=v1zOEZXVuqY)
@@ -593,6 +610,7 @@ classDiagram
 - [PlayerInteract.cs](https://github.com/ks0521/First-Game-Project/blob/main/Assets/_Kamikakushi/Scripts/Contents/Player/PlayerInteract.cs)
 <div style="page-break-before: always;"></div>
 
+<a id="kamikakushi-raycast"></a>
 ## 🧩 핵심 구현 2. Raycast 탐지와 이벤트 기반 UI 연결
 
 > **문제**  
